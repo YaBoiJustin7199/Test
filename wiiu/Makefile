@@ -7,6 +7,7 @@ BUILD := build
 SOURCES := src
 DATA := data
 INCLUDES := include
+INCLUDES += ../simpsons/src
 
 CXXFLAGS += -std=gnu++17 -Wall -Wextra
 
