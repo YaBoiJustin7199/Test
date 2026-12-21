@@ -1,8 +1,9 @@
 #pragma once
 
+#include "guest_endian.h"
+
 #include <bit>
 #include <cstdint>
-#include <cstring>
 
 #include <rex/platform.h>
 
@@ -23,20 +24,15 @@ inline uint8_t* GuestToHost(uint8_t* base, uint32_t address) {
 }
 
 inline uint32_t LoadGuestU32(const uint8_t* base, uint32_t address) {
-  uint32_t value;
-  std::memcpy(&value, GuestToHost(base, address), sizeof(value));
-  return std::byteswap(value);
+  return guest_memory::LoadBE32(GuestToHost(base, address));
 }
 
 inline uint16_t LoadGuestU16(const uint8_t* base, uint32_t address) {
-  uint16_t value;
-  std::memcpy(&value, GuestToHost(base, address), sizeof(value));
-  return std::byteswap(value);
+  return guest_memory::LoadBE16(GuestToHost(base, address));
 }
 
 inline void StoreGuestU32(uint8_t* base, uint32_t address, uint32_t value) {
-  value = std::byteswap(value);
-  std::memcpy(GuestToHost(base, address), &value, sizeof(value));
+  guest_memory::StoreBE32(GuestToHost(base, address), value);
 }
 
 inline float LoadGuestFloat(const uint8_t* base, uint32_t address) {
