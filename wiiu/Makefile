@@ -8,7 +8,8 @@ SOURCES := src
 DATA := data
 INCLUDES := include
 INCLUDES += ../simpsons/src
+INCLUDES += ../tools/rexglue-sdk/include
 
-CXXFLAGS += -std=gnu++17 -Wall -Wextra
+CXXFLAGS += -std=gnu++20 -Wall -Wextra
 
 include $(DEVKITPRO)/wut/share/wut_rules
