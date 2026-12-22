@@ -10,6 +10,6 @@ INCLUDES := include
 INCLUDES += ../simpsons/src
 INCLUDES += ../tools/rexglue-sdk/include
 
-CXXFLAGS += -std=gnu++20 -Wall -Wextra
+CXXFLAGS += -std=gnu++23 -Wall -Wextra
 
 include $(DEVKITPRO)/wut/share/wut_rules
