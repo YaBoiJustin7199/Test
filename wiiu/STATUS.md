@@ -1,29 +1,37 @@
 # Wii U port status
 
-**State:** bootstrap only; not playable.
+**State:** bootstrap plus a game-independent guest-memory probe; not playable.
 
 ## Verified in repository inspection
 
 - The project already contains the static recompilation project and generated C++ under `simpsons/generated/default/`.
 - `simpsons/simpsons_manifest.toml` identifies the Xbox 360 executable as `../extracted/default.xex` (not an XBE) and generated output as `generated/default`.
 - `simpsons/CMakeLists.txt` sets up a ReXGlue runtime target and currently has Android, Windows, and other-host build paths; it has no Wii U target.
-- The source tree describes the game as playable on its existing desktop platforms and an Android preview. That is not evidence of Wii U compatibility.
+- `tools/rexglue-sdk/include/rex/platform.h` rejects unknown target OSes; it has no Wii U platform selection.
+- `tools/rexglue-sdk/include/rex/platform/fpscr.h` only implements x86-64 and AArch64 floating-point control, then emits `#error` for other architectures.
+- `tools/rexglue-sdk/include/rex/ppc/intrinsics.h` contains architecture-specific SIMD branches and explicit `#error` paths for vector shifts on targets other than x86-64 and ARM64. It is not Wii U/PPC-ready as-is.
+- `tools/rexglue-sdk/include/rex/ppc/function.h` has raw `__builtin_bswap32` operations for PPC stack arguments; these need an endian-aware audit before a big-endian host port.
 
 ## Implemented in this branch
 
-- A minimal WUT process lifecycle probe and Makefile, isolated in `wiiu/`.
+- WUT process lifecycle shell, Wii U Makefile, and a visible OSScreen log console.
+- Shared, bytewise `simpsons::guest_memory::{Load,Store}BE{16,32}` primitives, independent of host byte order.
+- The existing handwritten guest-memory adapter now uses those primitives instead of unconditional `std::byteswap` calls.
+- A target-side probe checks known big-endian loads/stores and an unaligned 32-bit address, then reports PASS/FAIL in the console. This does not execute generated game functions.
 - No XEX, XISO, game data, keys, or firmware are present in this scaffold.
 
 ## Not yet verified
 
-- The WUT target has not been built here or run on Wii U hardware/emulator.
-- No recompiled game object is linked into the RPX.
+- The WUT target and guest-memory probe have not been built here or run on Wii U hardware/emulator.
+- No `PPCContext`, translated game function, or ReXGlue runtime is linked into the RPX.
 - No Xbox kernel/XAM shim, GPU command processor, GX2 renderer, audio, input, storage, save, or title boot path exists for Wii U.
+- Host and target test results for the new endian helper are still needed; source review is not a substitute for running the test.
 
 ## Next slices
 
-1. Build the shell with the user's devkitPro/WUT environment and record the compiler/toolchain version and result.
-2. Add a tiny platform-neutral translated-code fixture and test it under devkitPPC (no game functions or data); inventory PPC/EABI, vector, endian, pointer-width, and compiler-intrinsic incompatibilities.
-3. Build the smallest ReXGlue-independent guest memory/context and function-dispatch stub that can be tested without game content.
-4. Only after the CPU/context slice is sound, scope Wii U OS/HLE, filesystem, GX2, AX, and VPAD/KPAD adapters independently.
-5. Use privately held game content only for later local integration tests; never commit or upload it.
+1. Build the shell with devkitPro/WUT and record the compiler/toolchain version and visible probe result.
+2. Add explicit Wii U target selection in the ReXGlue platform layer, then implement PPC FPSCR handling and remove/replace the unsupported x86/ARM-only vector helper paths with tested semantics.
+3. Make stack/guest memory loads and stores host-endian-aware throughout ReXGlue, and audit 32-bit pointer/address assumptions.
+4. Compile a tiny synthetic PPC context/function fixture with devkitPPC; do not pull in the 90 generated game translation units until this passes.
+5. Scope Wii U OS/HLE, filesystem, GX2, AX, and VPAD/KPAD adapters independently.
+6. Use privately held game content only for later local integration tests; never commit or upload it.
