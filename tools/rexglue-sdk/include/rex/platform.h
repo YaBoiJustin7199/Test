@@ -3,7 +3,7 @@
  * Xenia : Xbox 360 Emulator Research Project                                 *
  ******************************************************************************
  * Copyright 2020 Ben Vanik. All rights reserved.                             *
- * Released under the BSD license - see LICENSE in the root for more details. *
+ * Released under the BSD license - see the LICENSE file in the root for more details. *
  ******************************************************************************
  *
  * @modified    Tom Clay, 2026 - Adapted for ReXGlue runtime
@@ -32,6 +32,8 @@
 #define REX_PLATFORM_MAC 1
 #elif defined(WIN32) || defined(_WIN32)
 #define REX_PLATFORM_WIN32 1
+#elif defined(__wiiu__) || defined(__WIIU__)
+#define REX_PLATFORM_WIIU 1
 #elif defined(__ANDROID__)
 #define REX_PLATFORM_ANDROID 1
 #define REX_PLATFORM_LINUX 1
@@ -49,6 +51,9 @@
 #endif
 #ifndef REX_PLATFORM_WIN32
 #define REX_PLATFORM_WIN32 0
+#endif
+#ifndef REX_PLATFORM_WIIU
+#define REX_PLATFORM_WIIU 0
 #endif
 #ifndef REX_PLATFORM_ANDROID
 #define REX_PLATFORM_ANDROID 0
@@ -134,7 +139,6 @@
 
 #define REXPACKEDSTRUCT(name, value) _REXPACKEDSCOPE(struct name value)
 #define REXPACKEDSTRUCTANONYMOUS(value) _REXPACKEDSCOPE(struct value)
-#define REXPACKEDUNION(name, value) _REXPACKEDSCOPE(union name value)
 
 // Compiler capability macros
 #if REX_COMPILER_CLANG || REX_COMPILER_GNUC
