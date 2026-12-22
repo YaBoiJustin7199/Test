@@ -1,21 +1,36 @@
 // Copyright (C) 2026 The Simpsons Game Recomp contributors.
 // Licensed under the GNU GPL v3.0; see the repository LICENSE.
 //
-// Minimal WUT process-lifecycle probe. This deliberately does not link the
-// recompiled game or include game data. It is the first target-side build
-// check before attempting to port the much larger ReXGlue runtime.
+// Minimal WUT shell plus a game-independent guest-memory smoke test. This
+// deliberately does not link the recompiled game or load game data.
 
 #include <coreinit/thread.h>
+#include <whb/log.h>
+#include <whb/log_console.h>
 #include <whb/proc.h>
+
+#include "guest_memory_probe.h"
 
 int main(int argc, char** argv) {
   (void)argc;
   (void)argv;
 
   WHBProcInit();
-  while (WHBProcIsRunning()) {
-    OSYieldThread();
+  const bool console_ready = WHBLogConsoleInit();
+  const bool probe_passed = wiiu::RunGuestMemoryProbe();
+
+  if (console_ready) {
+    WHBLogPrintf("The Simpsons Game Wii U port probe");
+    WHBLogPrintf("Guest big-endian memory: %s", probe_passed ? "PASS" : "FAIL");
+    while (WHBProcIsRunning()) {
+      WHBLogConsoleDraw();
+      OSYieldThread();
+    }
+    WHBLogConsoleFree();
+  } else {
+    while (WHBProcIsRunning()) OSYieldThread();
   }
+
   WHBProcShutdown();
-  return 0;
+  return probe_passed ? 0 : 1;
 }
